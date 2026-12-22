@@ -4,7 +4,7 @@ The server has one Android emulator (AVD `wey-ya`, 1080x2400), shared by every s
 
 Start every Bash call that runs `./gradlew`, `adb` or `agent-device` with `. /etc/profile.d/android.sh`: sessions do not load it.
 
-In the commands below, replace `<s>` with a name unique to your session (the branch slug).
+Run the commands below from the repo root, replacing `<s>` with a name unique to your session and free of `/` (the ticket id, `tre-123`).
 
 ## 1. Build
 
@@ -28,8 +28,10 @@ wey-ya-emulador sh -c 'touch "$0"; n=0; while [ -e "$0" ] && [ $n -lt 900 ]; do 
 The emulator is yours once the file exists, and stays yours for 30 minutes or until you delete the file:
 
 ```bash
-until [ -e /tmp/wey-ya-<s>.on ]; do sleep 5; done
+timeout 540 sh -c 'until [ -e "$0" ]; do sleep 5; done' /tmp/wey-ya-<s>.on
 ```
+
+Exit 124 means another session still has it: run the wait again, unless the hold already exited with 75.
 
 ## 3. Install and open
 
@@ -120,6 +122,7 @@ pgrep -fa '[q]emu-system'
 
 ## When it fails
 
+- **`open` lands on a `System UI isn't responding` dialog:** run `agent-device alert accept --session <s>`; `press` on its buttons is refused.
 - **`adb not found in PATH` from agent-device while `which adb` finds it:** the agent-device daemon outlived the directory it was started in. Run `agent-device daemon stop` and repeat the command; the emulator stays up.
 - **`adb shell uiautomator dump` dies with `Killed` (exit 137):** an agent-device session is open. Read the screen with agent-device, or `close` the session first.
 - **`adb` commands stop answering mid-session:** the hold hit its 30 minutes and the emulator shut down. Start again from section 2.
