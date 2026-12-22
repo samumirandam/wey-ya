@@ -2,6 +2,8 @@ Conventions tooling cannot check (layers, ViewModel state, migrations, strings, 
 
 `./gradlew test` rejects `--tests`; filter with `./gradlew testDebugUnitTest --tests "com.weyya.app.domain.*"`.
 
+Verifying a UI or flow change on the emulator (boot, install, snapshot, simulated call, PR evidence): read `docs/agents/emulator.md` before running `adb` or `agent-device`.
+
 ## Agent skills
 
 ### Issue tracker
