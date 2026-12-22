@@ -6,7 +6,7 @@ Conventions tooling cannot check (layers, ViewModel state, migrations, strings, 
 
 ### Issue tracker
 
-GitHub Issues (`samumirandam/wey-ya`) via `gh`. See `docs/agents/issue-tracker.md`.
+Linear (team Trellium, Initiative ¡Wey Ya!, label `repo:wey-ya`). GitHub Issues is the public inbox. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
@@ -14,4 +14,4 @@ Default vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 
 ### Domain docs
 
-Single-context: `CONTEXT.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
