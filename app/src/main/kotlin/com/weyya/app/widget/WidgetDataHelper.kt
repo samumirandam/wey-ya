@@ -7,18 +7,21 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.weyya.app.data.db.dao.BlockedCallDao
 import com.weyya.app.data.prefs.UserPreferences
+import com.weyya.app.domain.model.BlockingMode
+import com.weyya.app.util.TimeUtils
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import com.weyya.app.ui.common.labelRes
-import com.weyya.app.util.TimeUtils
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 
 data class WidgetState(
     val isActive: Boolean,
-    val modeName: String,
+    val mode: BlockingMode,
     val blockedToday: Int,
 )
 
@@ -26,7 +29,7 @@ data class WidgetState(
 @InstallIn(SingletonComponent::class)
 interface WidgetEntryPoint {
     fun userPreferences(): UserPreferences
-    fun blockedCallDao(): com.weyya.app.data.db.dao.BlockedCallDao
+    fun blockedCallDao(): BlockedCallDao
 }
 
 object WidgetDataHelper {
@@ -34,17 +37,17 @@ object WidgetDataHelper {
     private fun entryPoint(context: Context): WidgetEntryPoint =
         EntryPointAccessors.fromApplication(context, WidgetEntryPoint::class.java)
 
-    suspend fun readState(context: Context): WidgetState {
+    fun observeState(context: Context): Flow<WidgetState> {
         val ep = entryPoint(context)
-        val prefs = ep.userPreferences()
-        val isActive = prefs.isActive.first()
-        val mode = prefs.blockingMode.first()
-        val blockedToday = ep.blockedCallDao().getBlockedCountSince(TimeUtils.todayStartMillis()).first()
-
-        val modeName = context.getString(mode.labelRes())
-
-        return WidgetState(isActive, modeName, blockedToday)
+        return observeState(ep.userPreferences(), ep.blockedCallDao())
     }
+
+    fun observeState(prefs: UserPreferences, blockedCallDao: BlockedCallDao): Flow<WidgetState> = combine(
+        prefs.isActive,
+        prefs.blockingMode,
+        blockedCallDao.getBlockedCountSince(TimeUtils.todayStartMillis()),
+        ::WidgetState,
+    )
 
     suspend fun toggle(context: Context) {
         val prefs = entryPoint(context).userPreferences()
