@@ -3,6 +3,8 @@ package com.weyya.app.service
 import android.telecom.Call
 import android.telecom.CallScreeningService
 import android.telecom.PhoneAccount
+import android.util.Log
+import androidx.glance.appwidget.updateAll
 import com.weyya.app.data.contacts.ContactsResolver
 import com.weyya.app.data.db.dao.BlockedCallDao
 import com.weyya.app.data.db.dao.ScheduleDao
@@ -14,13 +16,15 @@ import com.weyya.app.domain.CallAttemptTracker
 import com.weyya.app.domain.CallDecisionEngine
 import com.weyya.app.domain.ScheduleChecker
 import com.weyya.app.domain.model.CallDecision
-import android.util.Log
+import com.weyya.app.widget.WeyYaWidget
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withTimeoutOrNull
@@ -160,6 +164,14 @@ class WeyYaScreeningService : CallScreeningService() {
             }
         } catch (e: Exception) {
             Log.e("WeyYaScreening", "Failed to record call", e)
+        }
+        // Launched, not awaited: starting the widget sessions must not delay the screening response.
+        CoroutineScope(Dispatchers.Default).launch {
+            try {
+                WeyYaWidget().updateAll(applicationContext)
+            } catch (e: Exception) {
+                Log.e("WeyYaScreening", "Failed to refresh widgets", e)
+            }
         }
     }
 
