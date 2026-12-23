@@ -54,4 +54,4 @@ Tooling (detekt + formatting rules, `StringsParityTest`, Room schema export) enf
 
 - Branch `chore/release-X.Y.Z`; commit `chore(release): X.Y.Z (versionCode N)`.
 - Bump `versionCode`/`versionName`, add `## [X.Y.Z] - YYYY-MM-DD` to `CHANGELOG.md` (Keep a Changelog, English), add `release-notes/X.Y.Z.md`.
-- Commits: Conventional Commits, English. PR bodies: Spanish.
+- Commits: Conventional Commits, English. PR bodies: English.
